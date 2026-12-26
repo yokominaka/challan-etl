@@ -22,6 +22,18 @@ class EChallanModel(BaseModel):
 
 
     @model_validator(mode="after")
+    def verify_vehicle_violation(self) -> "EChallanModel":
+        """Enforce the vehicle rules used by the challan dataset."""
+        if self.Violation_Type == "No Helmet" and self.Vehicle_Type != "Motorcycle":
+            raise ValueError("No Helmet applies only to motorcycles.")
+
+        if self.Violation_Type == "Seatbelt Violation" and self.Vehicle_Type not in {
+            "Car", "Bus", "Commercial Truck"
+        }:
+            raise ValueError("Seatbelt Violation requires a car, bus or commercial truck.")
+        return self
+
+    @model_validator(mode="after")
     def verify_payment_consistency(self)->"EChallanModel":
 
         if (
